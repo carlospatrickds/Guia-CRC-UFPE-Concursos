@@ -1,0 +1,23 @@
+CFC CONCURSO — Painel integrado UFPE + CRC-PE
+Biblioteca de Legislação — versão modular 1.1
+
+COMO ABRIR
+1. Extraia a pasta cfc_concurso inteira.
+2. Abra index.html no Chrome ou Edge.
+3. Use a aba “Estudos — Biblioteca de Legislação”.
+4. Clique em “Abrir para estudar” no Regimento Interno do CRC-PE.
+
+ESTRUTURA
+- index.html: entrada principal do painel completo.
+- painel-original-integrado.html: cópia de segurança do painel integrado.
+- modulos/css/estudos.css: estilos do painel.
+- modulos/js/biblioteca-legislacao.js: lógica isolada da biblioteca.
+- estudos/legislacao-cfc-crc/regimento-interno-crcpe.pdf: PDF local.
+
+PRESERVAÇÃO
+O painel original foi mantido, incluindo as abas UFPE, CRC-PE, Contador, Evolução, Estratégia/TDAH, Caderno Quadrix, Raio-X Quadrix, filtros, registros e backup JSON. A chave de armazenamento do painel principal não foi alterada. O progresso de leitura do Regimento é salvo separadamente no navegador.
+
+NOTA DOCUMENTAL
+O PDF incluído contém a Resolução CRC/PE nº 358/2017 e o texto do Regimento Interno do CRC-PE (28 páginas). Não se trata do Decreto-Lei federal nº 9.295/1946, que será acrescentado como norma independente.
+
+Mantenha a estrutura de pastas ao mover o sistema.
