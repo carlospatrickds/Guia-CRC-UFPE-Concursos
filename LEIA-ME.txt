@@ -21,3 +21,18 @@ NOTA DOCUMENTAL
 O PDF incluído contém a Resolução CRC/PE nº 358/2017 e o texto do Regimento Interno do CRC-PE (28 páginas). Não se trata do Decreto-Lei federal nº 9.295/1946, que será acrescentado como norma independente.
 
 Mantenha a estrutura de pastas ao mover o sistema.
+
+
+SIMULADO DO DECRETO Nº 1.171/1994
+Foi incluído o PDF disponibilizado em estudos/etica e um simulado autoral de 100 questões, acessível no cartão Código de Ética. As questões se baseiam no texto do arquivo, inclusive identificando os itens que o próprio PDF assinala como revogados pelo Decreto nº 6.029/2007.
+
+DECRETO-LEI Nº 9.295/1946
+Foi incluído o PDF DEL9295.pdf em estudos/legislacao-cfc-crc e um simulado autoral de 100 questões no cartão correspondente. O banco aborda organização e competências do CFC/CRCs, registro, fiscalização, anuidades, atribuições profissionais e penalidades. As questões foram elaboradas a partir do texto fornecido, com atenção às redações indicadas no próprio documento, especialmente as alterações da Lei nº 12.249/2010 e da Lei nº 14.039/2020.
+
+
+LEI GERAL DE PROTEÇÃO DE DADOS — LGPD
+Foi acrescentado à Biblioteca o cartão da Lei nº 13.709/2018, com marcação independente de leitura e abertura do texto compilado oficial do Planalto dentro do painel. O acesso ao texto exige conexão com a internet. Nesta entrega, o texto não foi empacotado como PDF local; o link oficial permanece disponível no cartão.
+
+
+LEI Nº 8.429/1992 — IMPROBIDADE ADMINISTRATIVA
+Foi incluído o PDF fornecido (texto compilado) em estudos/administracao-publica/lei-8429-1992-improbidade-administrativa.pdf. O cartão permite abrir o documento no leitor integrado, marcar a leitura concluída e acessar o texto oficial do Planalto. Para o estudo, observe especialmente as alterações da Lei nº 14.230/2021 e os arts. 1º a 3º, 9º a 12, 17 e 23.

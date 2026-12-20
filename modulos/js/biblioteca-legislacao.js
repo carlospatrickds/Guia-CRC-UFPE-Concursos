@@ -5,9 +5,12 @@
  try{state=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){state={};}
  const items={
   regimento:{title:'Regimento Interno do CRC-PE',src:'estudos/legislacao-cfc-crc/regimento-interno-crcpe.pdf#view=FitH'},
-  codigoEtica:{title:'Decreto nº 1.171/1994 — Código de Ética',src:'https://www.planalto.gov.br/ccivil_03/decreto/d1171.htm'}
+  codigoEtica:{title:'Decreto nº 1.171/1994 — Código de Ética',src:'estudos/etica/decreto-1171-1994-codigo-etica.pdf#view=FitH'},
+  dl9295:{title:'Decreto-Lei nº 9.295/1946 — Sistema CFC/CRC',src:'estudos/legislacao-cfc-crc/decreto-lei-9295-1946.pdf#view=FitH'},
+  lgpd:{title:'Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD)',src:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm'},
+  improbidade:{title:'Lei nº 8.429/1992 — Lei de Improbidade Administrativa',src:'estudos/administracao-publica/lei-8429-1992-improbidade-administrativa.pdf#view=FitH'}
  };
- Object.entries({regimento:'regimentoLido',codigoEtica:'codigoEticaLido'}).forEach(([id,elId])=>{
+ Object.entries({regimento:'regimentoLido',codigoEtica:'codigoEticaLido',dl9295:'dl9295Lido',lgpd:'lgpdLido',improbidade:'improbidadeLida'}).forEach(([id,elId])=>{
   const check=document.getElementById(elId); if(!check)return;
   check.checked=!!state[elId];
   check.addEventListener('change',()=>{state[elId]=check.checked;localStorage.setItem(key,JSON.stringify(state));});
@@ -18,7 +21,7 @@
   document.getElementById('tituloNorma').textContent=item.title;
   document.getElementById('pdfLegislacao').src=item.src;
   const desc=box.querySelector('.muted');
-  if(desc)desc.textContent=id==='codigoEtica'?'Texto oficial do Portal da Legislação — Presidência da República. A visualização depende de conexão com a internet.':'O PDF é exibido dentro do painel. Use os controles do visualizador para navegar e pesquisar.';
+  if(desc)desc.textContent=id==='codigoEtica'?'PDF do Decreto nº 1.171/1994 disponibilizado para estudo dentro do painel.':id==='dl9295'?'PDF do Decreto-Lei nº 9.295/1946 disponibilizado para estudo dentro do painel.':id==='lgpd'?'Texto compilado oficial da LGPD, carregado do portal Planalto. É necessária conexão com a internet.':id==='improbidade'?'PDF local da Lei nº 8.429/1992, com as alterações indicadas no documento, disponibilizado para estudo dentro do painel.':'O PDF é exibido dentro do painel. Use os controles do visualizador para navegar e pesquisar.';
   box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'start'});
  };
  window.fecharNorma=function(){document.getElementById('pdfLegislacao').src='about:blank';document.getElementById('leitorLegislacao').hidden=true;};
