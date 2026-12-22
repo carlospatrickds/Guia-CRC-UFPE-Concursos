@@ -26,15 +26,20 @@ sec.innerHTML=`
  </div>
  <div class="toolbar"><button type="button" class="green" id="qConfirmar">Salvar questão</button><button type="button" class="secondary" id="qCancelar">Cancelar</button></div>
 </div></div>
+<div class="qsubtabs" role="tablist" aria-label="Organização das questões pessoais"><button type="button" class="active" id="qTabRevisar" role="tab" aria-selected="true">Questões a revisar</button><button type="button" id="qTabArquivadas" role="tab" aria-selected="false">Questões arquivadas</button></div>
+<div id="qPainelRevisar">
 <div class="card qminhas-filtros"><h3>Buscar nas minhas questões</h3><div class="qfiltros qfiltros-pessoais">
  <div class="field"><label for="qFiltroDisciplinaPessoal">Disciplina</label><select id="qFiltroDisciplinaPessoal"><option value="">Todas as disciplinas</option></select></div>
  <div class="field"><label for="qFiltroTemaPessoal">Tema / subtópico</label><select id="qFiltroTemaPessoal"><option value="">Todos os temas</option></select></div>
  <div class="field"><label for="qBuscaPessoal">Busca rápida</label><input id="qBuscaPessoal" type="search" placeholder="Buscar no texto ou nas observações…"></div>
- </div><button type="button" class="secondary" id="qLimparPessoais">Limpar filtros</button></div><div id="qQuadro"></div>`;
+ </div><button type="button" class="secondary" id="qLimparPessoais">Limpar filtros</button></div><div id="qQuadro"></div></div><div id="qPainelArquivadas" hidden><div class="card qminhas-filtros"><h3>Buscar nas questões arquivadas</h3><div class="qfiltros qfiltros-pessoais"><div class="field"><label for="qFiltroDisciplinaArquivada">Disciplina</label><select id="qFiltroDisciplinaArquivada"><option value="">Todas as disciplinas</option></select></div><div class="field"><label for="qFiltroTemaArquivada">Tema / subtópico</label><select id="qFiltroTemaArquivada"><option value="">Todos os temas</option></select></div><div class="field"><label for="qBuscaArquivada">Busca rápida</label><input id="qBuscaArquivada" type="search" placeholder="Buscar no texto ou nas observações…"></div></div><button type="button" class="secondary" id="qLimparArquivadas">Limpar filtros</button></div><div id="qQuadroArquivadas"></div></div>`;
 document.querySelector('.exportar-fim').before(sec);
 const perfil=sec.querySelector('#qPerfil'),texto=sec.querySelector('#qTexto'),quadro=sec.querySelector('#qQuadro');
 const metadados=sec.querySelector('#qMetadados'),novaDisciplina=sec.querySelector('#qNovaDisciplina'),novoTema=sec.querySelector('#qNovoTema');
 const filtroDiscP=sec.querySelector('#qFiltroDisciplinaPessoal'),filtroTemaP=sec.querySelector('#qFiltroTemaPessoal'),buscaP=sec.querySelector('#qBuscaPessoal');
+const filtroDiscA=sec.querySelector('#qFiltroDisciplinaArquivada'),filtroTemaA=sec.querySelector('#qFiltroTemaArquivada'),buscaA=sec.querySelector('#qBuscaArquivada');
+const painelRevisar=sec.querySelector('#qPainelRevisar'),painelArquivadas=sec.querySelector('#qPainelArquivadas'),quadroArquivadas=sec.querySelector('#qQuadroArquivadas');
+const tabRevisar=sec.querySelector('#qTabRevisar'),tabArquivadas=sec.querySelector('#qTabArquivadas');
 const disciplina=sec.querySelector('#qDisciplina'),subtopico=sec.querySelector('#qSubtopico'),busca=sec.querySelector('#qBusca'),lista=sec.querySelector('#qListaCatalogo');
 const gravar=()=>localStorage.setItem(KEY,JSON.stringify(data));
 const el=(tag,cls,txt)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:txt||''});
@@ -75,14 +80,36 @@ sec.querySelector('#qLimparFiltros').onclick=()=>{disciplina.value='';atualizarS
 sec.querySelector('#qTotalGeral').textContent=`${catalogo.length} questões cadastradas`;
 iniciarFiltros();renderCatalogo();
 
-function cartao(q){const c=el('article','qcartao'),obs=el('textarea'),acoes=el('div','qacoes');
+function cartao(q,arquivada=false){const c=el('article','qcartao'),obs=el('textarea'),acoes=el('div','qacoes');
  obs.value=q.obs||'';obs.placeholder='Observação: por que errei?';obs.setAttribute('aria-label','Observação');obs.oninput=()=>{q.obs=obs.value;gravar()};
- const mudar=(revisada,quando)=>()=>{q.revisada=revisada;q.revisarEm=quando;gravar();desenhar()};
  const meta=el('div','qregistro-meta',`${q.disciplina||'Disciplina não informada'} · ${q.tema||'Tema não informado'} · ${q.perfil||PERFIS[0]}`);
- acoes.append(q.revisada?botao('Revisar de novo amanhã',mudar(false,dia(1))):botao('Marcar como revisada',mudar(true,q.revisarEm||dia(1))),botao('Excluir',()=>{if(confirm('Excluir esta questão?')){data.questoes=data.questoes.filter(x=>x.id!==q.id);gravar();desenhar()}}),el('small','',`Registrada em ${(q.criada||dia()).split('-').reverse().join('/')}`));
+ const mover=()=>{q.arquivada=true;q.arquivadaEm=dia();gravar();desenhar()};
+ const restaurar=()=>{q.arquivada=false;delete q.arquivadaEm;gravar();desenhar()};
+ if(arquivada){acoes.append(botao('Restaurar para revisão',restaurar),botao('Excluir definitivamente',()=>{if(confirm('Excluir definitivamente esta questão arquivada? Esta ação não poderá ser desfeita.')){data.questoes=data.questoes.filter(x=>x.id!==q.id);gravar();desenhar()}}),el('small','',`Arquivada em ${(q.arquivadaEm||dia()).split('-').reverse().join('/')}`));}
+ else {const mudar=(revisada,quando)=>()=>{q.revisada=revisada;q.revisarEm=quando;gravar();desenhar()};
+ acoes.append(q.revisada?botao('Revisar de novo amanhã',mudar(false,dia(1))):botao('Marcar como revisada',mudar(true,q.revisarEm||dia(1))),botao('Arquivar',()=>{if(confirm('Mover esta questão para Questões arquivadas?'))mover()}),el('small','',`Registrada em ${(q.criada||dia()).split('-').reverse().join('/')}`));}
  c.append(meta,el('div','qtexto',q.texto),obs,acoes);return c}
+function preencherFiltrosArquivados(){
+ const registros=(data.questoes||[]).filter(q=>q.arquivada),ds=[...new Set(registros.map(q=>q.disciplina).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const dAtual=filtroDiscA.value,tAtual=filtroTemaA.value;
+ filtroDiscA.innerHTML='<option value="">Todas as disciplinas</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');if(ds.includes(dAtual))filtroDiscA.value=dAtual;
+ const ts=[...new Set(registros.filter(q=>!filtroDiscA.value||q.disciplina===filtroDiscA.value).map(q=>q.tema).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ filtroTemaA.innerHTML='<option value="">Todos os temas</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(ts.includes(tAtual))filtroTemaA.value=tAtual;
+}
+function desenharArquivadas(){
+ preencherFiltrosArquivados();const termo=buscaA.value.trim().toLocaleLowerCase('pt-BR'),fd=filtroDiscA.value,ft=filtroTemaA.value;
+ const itens=(data.questoes||[]).filter(q=>q.arquivada&&(!fd||q.disciplina===fd)&&(!ft||q.tema===ft)&&(!termo||[q.texto,q.obs,q.disciplina,q.tema,q.perfil].join(' ').toLocaleLowerCase('pt-BR').includes(termo)));
+ const col=el('div','card qcoluna');col.append(el('h3','',`Questões arquivadas (${itens.length})`),...itens.map(q=>cartao(q,true)));if(!itens.length)col.append(el('p','muted','Nenhuma questão arquivada corresponde aos filtros.'));quadroArquivadas.replaceChildren(col);
+}
+function alternarAba(arquivadas){
+ painelRevisar.hidden=arquivadas;painelArquivadas.hidden=!arquivadas;
+ tabRevisar.classList.toggle('active',!arquivadas);tabArquivadas.classList.toggle('active',arquivadas);
+ tabRevisar.setAttribute('aria-selected',String(!arquivadas));tabArquivadas.setAttribute('aria-selected',String(arquivadas));
+ if(arquivadas)desenharArquivadas();
+}
+tabRevisar.onclick=()=>alternarAba(false);tabArquivadas.onclick=()=>alternarAba(true);
 function prepararFiltrosPessoais(){
- const registros=data.questoes||[],ds=[...new Set(registros.map(q=>q.disciplina).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const registros=(data.questoes||[]).filter(q=>!q.arquivada),ds=[...new Set(registros.map(q=>q.disciplina).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  const atualD=filtroDiscP.value,atualT=filtroTemaP.value;
  filtroDiscP.innerHTML='<option value="">Todas as disciplinas</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
  if(ds.includes(atualD))filtroDiscP.value=atualD;
@@ -92,8 +119,8 @@ function prepararFiltrosPessoais(){
 function desenhar(){
  data.questoes=data.questoes||[];perfil.value=data.perfil||PERFIS[0];texto.value=data.rascunho||'';prepararFiltrosPessoais();
  const termo=buscaP.value.trim().toLocaleLowerCase('pt-BR'),fd=filtroDiscP.value,ft=filtroTemaP.value;
- const minhas=data.questoes.filter(q=>q.perfil===perfil.value&&(!fd||q.disciplina===fd)&&(!ft||q.tema===ft)&&(!termo||[q.texto,q.obs,q.disciplina,q.tema].join(' ').toLocaleLowerCase('pt-BR').includes(termo))),hoje=dia();
- quadro.replaceChildren(...[['Revisar hoje',q=>!q.revisada&&(q.revisarEm||hoje)<=hoje],['Revisar amanhã',q=>!q.revisada&&(q.revisarEm||hoje)>hoje],['Revisadas',q=>q.revisada]].map(([nome,f])=>{const itens=minhas.filter(f),col=el('div','card qcoluna');col.append(el('h3','',`${nome} (${itens.length})`),...itens.map(cartao));return col}));
+ const minhas=data.questoes.filter(q=>!q.arquivada&&q.perfil===perfil.value&&(!fd||q.disciplina===fd)&&(!ft||q.tema===ft)&&(!termo||[q.texto,q.obs,q.disciplina,q.tema].join(' ').toLocaleLowerCase('pt-BR').includes(termo))),hoje=dia();
+ quadro.replaceChildren(...[['Revisar hoje',q=>!q.revisada&&(q.revisarEm||hoje)<=hoje],['Revisar amanhã',q=>!q.revisada&&(q.revisarEm||hoje)>hoje],['Revisadas',q=>q.revisada]].map(([nome,f])=>{const itens=minhas.filter(f),col=el('div','card qcoluna');col.append(el('h3','',`${nome} (${itens.length})`),...itens.map(q=>cartao(q,false)));return col}));
 }
 perfil.onchange=()=>{data.perfil=perfil.value;gravar();desenhar()};texto.oninput=()=>{data.rascunho=texto.value;gravar()};
 sec.querySelector('#qAdd').onclick=()=>{
@@ -104,11 +131,13 @@ sec.querySelector('#qAdd').onclick=()=>{
 };
 sec.querySelector('#qConfirmar').onclick=()=>{
  const d=novaDisciplina.value,t=novoTema.value.trim();if(!d)return alert('Selecione a disciplina.');if(!t)return alert('Informe o tema ou subtópico.');
- data.questoes.push({id:Date.now(),perfil:perfil.value,disciplina:d,tema:t,texto:texto.value.trim(),obs:'',criada:dia(),revisarEm:dia(1),revisada:false});data.rascunho='';texto.value='';novoTema.value='';metadados.hidden=true;gravar();desenhar();
+ data.questoes.push({id:Date.now(),perfil:perfil.value,disciplina:d,tema:t,texto:texto.value.trim(),obs:'',criada:dia(),revisarEm:dia(1),revisada:false,arquivada:false});data.rascunho='';texto.value='';novoTema.value='';metadados.hidden=true;gravar();desenhar();
 };
 sec.querySelector('#qCancelar').onclick=()=>{metadados.hidden=true;novoTema.value=''};
 filtroDiscP.onchange=()=>{prepararFiltrosPessoais();desenhar()};filtroTemaP.onchange=desenhar;buscaP.oninput=desenhar;
 sec.querySelector('#qLimparPessoais').onclick=()=>{filtroDiscP.value='';prepararFiltrosPessoais();filtroTemaP.value='';buscaP.value='';desenhar()};
+filtroDiscA.onchange=()=>{preencherFiltrosArquivados();desenharArquivadas()};filtroTemaA.onchange=desenharArquivadas;buscaA.oninput=desenharArquivadas;
+sec.querySelector('#qLimparArquivadas').onclick=()=>{filtroDiscA.value='';preencherFiltrosArquivados();filtroTemaA.value='';buscaA.value='';desenharArquivadas()};
 window.renderQuestoes=()=>{desenhar();renderCatalogo()};
 const alternar=()=>{sec.hidden=location.hash!=='#questoes';if(!sec.hidden)window.renderQuestoes()};addEventListener('hashchange',alternar);desenhar();alternar();
 })();
