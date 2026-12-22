@@ -13,3 +13,12 @@
 .qtexto{white-space:pre-wrap;overflow-wrap:anywhere}
 .qacoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(max-width:640px){.qcartao{grid-template-columns:1fr}}
+
+
+/* Abas de questões pessoais: revisão e arquivo */
+#telaQuestoes .qsubtabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#telaQuestoes .qsubtabs button{border:1px solid #d5dbe3;background:#fff;color:#243342;padding:10px 16px;border-radius:9px;font-weight:650}
+#telaQuestoes .qsubtabs button.active{background:#173a5e!important;border-color:#173a5e!important;color:#fff!important}
+#telaQuestoes #qPainelArquivadas .qcartao{border-left:4px solid #87929e;background:#fbfbfc}
+#telaQuestoes #qPainelArquivadas .qregistro-meta{color:#68798b}
+#telaQuestoes #qPainelRevisar[hidden],#telaQuestoes #qPainelArquivadas[hidden]{display:none!important}
