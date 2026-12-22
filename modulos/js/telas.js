@@ -2,7 +2,7 @@
 (()=>{
 const main=document.querySelector('main'), bar=document.querySelector('.tabs');
 const q=s=>document.querySelector(s), topicos=q('#search').closest('section');
-const TELAS=[['inicio','Início'],['topicos','Tópicos',['ufpe','crc','assistente','contador','shared']],['quadrix','Quadrix',['quadrix','quadrixRadarPanel']],['biblioteca','Biblioteca',['estudosBiblioteca']],['registro','Registro'],['evolucao','Evolução',['evolution']],['plano','Plano',['strategy']]];
+const TELAS=[['inicio','Início'],['topicos','Tópicos',['ufpe','crc','assistente','contador','shared']],['quadrix','Quadrix',['quadrix','quadrixRadarPanel']],['biblioteca','Biblioteca',['estudosBiblioteca']],['registro','Registro'],['questoes','Questões'],['evolucao','Evolução',['evolution']],['plano','Plano',['strategy']]];
 const btn=id=>[...bar.querySelectorAll('button')].find(b=>b.getAttribute('onclick').includes(`'${id}'`));
 const panels=[...document.querySelectorAll('.exam-panel')];
 const registro=[q('#date').closest('section'),q('#history').closest('section')];
