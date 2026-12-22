@@ -2,7 +2,7 @@
 (()=>{
 const main=document.querySelector('main'), bar=document.querySelector('.tabs');
 const q=s=>document.querySelector(s), topicos=q('#search').closest('section');
-const TELAS=[['inicio','Início'],['topicos','Tópicos',['ufpe','crc','assistente','contador','shared']],['quadrix','Quadrix',['quadrix','quadrixRadarPanel']],['biblioteca','Biblioteca',['estudosBiblioteca']],['registro','Registro'],['questoes','Questões'],['evolucao','Evolução',['evolution']],['plano','Plano',['strategy']]];
+const TELAS=[['inicio','Início'],['topicos','Tópicos',['ufpe','crc','assistente','contador','shared']],['quadrix','Quadrix',['quadrix','quadrixRadarPanel']],['biblioteca','Biblioteca',['estudosBiblioteca']],['registro','Registro'],['questoes','Questões'],['revisao','Questões que errei'],['evolucao','Evolução',['evolution']],['plano','Plano',['strategy']]];
 const btn=id=>[...bar.querySelectorAll('button')].find(b=>b.getAttribute('onclick').includes(`'${id}'`));
 const panels=[...document.querySelectorAll('.exam-panel')];
 const registro=[q('#date').closest('section'),q('#history').closest('section')];
@@ -17,6 +17,7 @@ function mostrar(){
   nav.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+id));
   inicio.forEach(e=>e.hidden=id!=='inicio');
   registro.forEach(e=>e.hidden=id!=='registro');
+  const revisao=q('#telaRevisaoQuestoes');if(revisao)revisao.hidden=id!=='revisao';
   // busca só em Tópicos; abas só onde há mais de uma opção
   topicos.hidden=id!=='topicos';
   bar.hidden=id==='quadrix'||abas.length<2;
