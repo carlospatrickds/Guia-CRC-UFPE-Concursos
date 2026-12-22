@@ -16,10 +16,10 @@ sec.innerHTML=`
 </div>
 <div class="qsubtabs" role="tablist" aria-label="Organização das questões pessoais"><button type="button" class="active" id="qTabCadastro" role="tab" aria-selected="true">Questões que errei</button><button type="button" id="qTabRevisar" role="tab" aria-selected="false">Questões a revisar</button><button type="button" id="qTabArquivadas" role="tab" aria-selected="false">Questões arquivadas</button></div>
 <div id="qPainelCadastro">
-<div class="card"><h2>Questões que errei</h2><p class="muted">Registre questões de qualquer fonte para organizar revisões pessoais por perfil.</p>
-<div class="row qregistro-campos"><div class="field"><label for="qPerfil">Perfil</label><select id="qPerfil">${PERFIS.map(p=>`<option>${p}</option>`).join('')}</select></div></div>
-<textarea id="qTexto" rows="5" placeholder="Cole aqui o texto da questão"></textarea>
-<button type="button" class="green" id="qAdd">Adicionar questão</button>
+<div class="card qcadastro-card"><div class="qcadastro-heading"><div><span class="tag">REGISTRO PESSOAL</span><h2>Questões que errei</h2><p class="muted">Guarde questões importantes para organizar seus estudos e revisar depois.</p></div></div>
+<div class="row qregistro-campos"><div class="field"><label for="qPerfil">Perfil do concurso</label><select id="qPerfil">${PERFIS.map(p=>`<option>${p}</option>`).join('')}</select></div></div>
+<div class="field qtexto-campo"><label for="qTexto">Enunciado da questão</label><textarea id="qTexto" rows="6" placeholder="Cole ou digite aqui o enunciado completo, incluindo alternativas e informações relevantes..."></textarea><small>Você poderá classificar a questão por disciplina e tema antes de salvar.</small></div>
+<div class="qcadastro-acoes"><button type="button" class="green" id="qAdd">Adicionar questão</button></div>
 <div id="qMetadados" class="qmetadados" hidden>
  <p class="muted">Antes de salvar, classifique a questão para facilitar a localização posterior.</p>
  <div class="row">
