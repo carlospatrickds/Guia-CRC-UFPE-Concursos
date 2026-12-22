@@ -36,3 +36,7 @@ Foi acrescentado à Biblioteca o cartão da Lei nº 13.709/2018, com marcação 
 
 LEI Nº 8.429/1992 — IMPROBIDADE ADMINISTRATIVA
 Foi incluído o PDF fornecido (texto compilado) em estudos/administracao-publica/lei-8429-1992-improbidade-administrativa.pdf. O cartão permite abrir o documento no leitor integrado, marcar a leitura concluída e acessar o texto oficial do Planalto. Para o estudo, observe especialmente as alterações da Lei nº 14.230/2021 e os arts. 1º a 3º, 9º a 12, 17 e 23.
+
+
+ATUALIZAÇÃO SOBRE O ARQUIVO-BASE — 22/12/2026
+A atualização foi aplicada sobre Guia-CRC-UFPE-Concursos-disciplinas.zip, preservando a estrutura, disciplinas, telas e módulos desse arquivo-base. Foi acrescentado à Biblioteca de Legislação o resumo em PDF do Decreto nº 1.171/1994 — Capítulo I, Seção II (Dos Principais Deveres), com marcação independente de leitura. Também foi incluído um simulado autoral de 100 questões, com cinco alternativas, feedback, justificativa, referência temática, resultado e possibilidade de refazer questões erradas. Os arquivos específicos do novo módulo são questoes-deveres-etica.js e simulado-deveres-etica.js.

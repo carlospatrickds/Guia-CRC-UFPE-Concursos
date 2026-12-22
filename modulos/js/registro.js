@@ -13,7 +13,7 @@ function edital(prefixo){
   grupos(prefixo).forEach(g=>{
     const n=nome(g), subs=[...g.querySelectorAll('details.subgroup')];
     if(/básicos|complementares/i.test(n))subs.forEach(s=>add(limpo(nome(s)),'',itens(s)));
-    else if(/específicos/i.test(n))subs.forEach(s=>add('Conhecimentos específicos',nome(s),itens(s)));
+    else if(/específicos/i.test(n))subs.forEach(s=>prefixo==='CONTADOR_U'?add('Conhecimentos específicos',nome(s),itens(s)):add(limpo(nome(s)),'',itens(s)));
     else if(/Atualidades/i.test(n))subs.forEach(s=>add('Atualidades',nome(s),itens(s)));
     else add(limpo(n.split(' · ')[0]),'',itens(g));
   });
