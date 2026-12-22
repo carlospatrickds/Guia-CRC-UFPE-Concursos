@@ -1,0 +1,4 @@
+[hidden]{display:none!important}
+.telas{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:8px;margin-bottom:16px;background:#fff;border-bottom:1px solid #d5dbe3}
+.telas a{flex:none;padding:10px 14px;border-radius:6px;color:#1f2a37;text-decoration:none;font-weight:600}
+.telas a[aria-current]{background:#173a5e;color:#fff}
