@@ -40,3 +40,12 @@ Foi incluído o PDF fornecido (texto compilado) em estudos/administracao-publica
 
 ATUALIZAÇÃO SOBRE O ARQUIVO-BASE — 22/12/2026
 A atualização foi aplicada sobre Guia-CRC-UFPE-Concursos-disciplinas.zip, preservando a estrutura, disciplinas, telas e módulos desse arquivo-base. Foi acrescentado à Biblioteca de Legislação o resumo em PDF do Decreto nº 1.171/1994 — Capítulo I, Seção II (Dos Principais Deveres), com marcação independente de leitura. Também foi incluído um simulado autoral de 100 questões, com cinco alternativas, feedback, justificativa, referência temática, resultado e possibilidade de refazer questões erradas. Os arquivos específicos do novo módulo são questoes-deveres-etica.js e simulado-deveres-etica.js.
+
+ATUALIZAÇÃO — 22/12/2026
+A aba “Questões” agora apresenta um catálogo pesquisável organizado por disciplina e subtópico/dispositivo. Inclui filtros combináveis de disciplina, subtópico e busca textual; cada registro permite expandir alternativas, resposta e justificativa. O quadro pessoal “Questões que errei” foi mantido.
+
+ATUALIZAÇÃO — REGISTRO PESSOAL DE QUESTÕES
+- Ao clicar em “Adicionar questão”, o sistema solicita a disciplina e o tema/subtópico antes de salvar.
+- Os registros pessoais podem ser filtrados por disciplina, tema/subtópico e busca textual.
+- Os dados continuam armazenados no navegador e integram o backup local JSON já existente.
+- Registros antigos sem disciplina/tema continuam preservados; podem aparecer sem classificação até serem cadastrados novamente.

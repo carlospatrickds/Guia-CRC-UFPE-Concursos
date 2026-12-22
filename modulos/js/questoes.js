@@ -1,44 +1,114 @@
-// Questões que errei: quadro de revisão por perfil, salvo em data (vai no backup).
+// Catálogo de questões por disciplina e subtema + quadro pessoal de questões erradas.
 (()=>{
 const PERFIS=['Analista Administrativo','Assistente Administrativo','Contador'];
 const dia=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
 const sec=document.createElement('section');sec.id='telaQuestoes';
-sec.innerHTML=`<div class="card"><h2>Questões que errei</h2>
-<label>Perfil <select id="qPerfil">${PERFIS.map(p=>`<option>${p}</option>`).join('')}</select></label>
-<textarea id="qTexto" rows="7" placeholder="Cole aqui o texto da questão"></textarea>
-<button type="button" class="green" id="qAdd">Adicionar questão</button></div><div id="qQuadro"></div>`;
+sec.innerHTML=`
+<div class="card qcatalogo">
+  <div class="qcatalogo-head"><div><span class="tag">BANCO DE QUESTÕES</span><h2>Questões por disciplina</h2><p class="muted">Filtre por disciplina, subtema ou dispositivo legal. Use a busca para localizar palavras, artigos e assuntos específicos.</p></div><div class="qcatalogo-total" id="qTotalGeral"></div></div>
+  <div class="qfiltros">
+    <div class="field"><label for="qDisciplina">Disciplina</label><select id="qDisciplina"><option value="">Todas as disciplinas</option></select></div>
+    <div class="field"><label for="qSubtopico">Subtópico / dispositivo</label><select id="qSubtopico"><option value="">Todos os subtópicos</option></select></div>
+    <div class="field qbusca"><label for="qBusca">Busca rápida</label><input id="qBusca" type="search" placeholder="Pesquisar assunto, artigo ou palavra-chave…"></div>
+  </div>
+  <div class="qcatalogo-resumo"><span id="qResultadoContagem" aria-live="polite"></span><button type="button" class="secondary" id="qLimparFiltros">Limpar filtros</button></div>
+  <div id="qListaCatalogo" class="qlista-catalogo"></div>
+</div>
+<div class="card"><h2>Questões que errei</h2><p class="muted">Registre questões de qualquer fonte para organizar revisões pessoais por perfil.</p>
+<div class="row qregistro-campos"><div class="field"><label for="qPerfil">Perfil</label><select id="qPerfil">${PERFIS.map(p=>`<option>${p}</option>`).join('')}</select></div></div>
+<textarea id="qTexto" rows="5" placeholder="Cole aqui o texto da questão"></textarea>
+<button type="button" class="green" id="qAdd">Adicionar questão</button>
+<div id="qMetadados" class="qmetadados" hidden>
+ <p class="muted">Antes de salvar, classifique a questão para facilitar a localização posterior.</p>
+ <div class="row">
+  <div class="field"><label for="qNovaDisciplina">Disciplina</label><select id="qNovaDisciplina"><option value="">Selecione a disciplina</option></select></div>
+  <div class="field"><label for="qNovoTema">Tema / subtópico</label><input id="qNovoTema" type="text" maxlength="120" placeholder="Ex.: Competência e delegação"></div>
+ </div>
+ <div class="toolbar"><button type="button" class="green" id="qConfirmar">Salvar questão</button><button type="button" class="secondary" id="qCancelar">Cancelar</button></div>
+</div></div>
+<div class="card qminhas-filtros"><h3>Buscar nas minhas questões</h3><div class="qfiltros qfiltros-pessoais">
+ <div class="field"><label for="qFiltroDisciplinaPessoal">Disciplina</label><select id="qFiltroDisciplinaPessoal"><option value="">Todas as disciplinas</option></select></div>
+ <div class="field"><label for="qFiltroTemaPessoal">Tema / subtópico</label><select id="qFiltroTemaPessoal"><option value="">Todos os temas</option></select></div>
+ <div class="field"><label for="qBuscaPessoal">Busca rápida</label><input id="qBuscaPessoal" type="search" placeholder="Buscar no texto ou nas observações…"></div>
+ </div><button type="button" class="secondary" id="qLimparPessoais">Limpar filtros</button></div><div id="qQuadro"></div>`;
 document.querySelector('.exportar-fim').before(sec);
 const perfil=sec.querySelector('#qPerfil'),texto=sec.querySelector('#qTexto'),quadro=sec.querySelector('#qQuadro');
+const metadados=sec.querySelector('#qMetadados'),novaDisciplina=sec.querySelector('#qNovaDisciplina'),novoTema=sec.querySelector('#qNovoTema');
+const filtroDiscP=sec.querySelector('#qFiltroDisciplinaPessoal'),filtroTemaP=sec.querySelector('#qFiltroTemaPessoal'),buscaP=sec.querySelector('#qBuscaPessoal');
+const disciplina=sec.querySelector('#qDisciplina'),subtopico=sec.querySelector('#qSubtopico'),busca=sec.querySelector('#qBusca'),lista=sec.querySelector('#qListaCatalogo');
 const gravar=()=>localStorage.setItem(KEY,JSON.stringify(data));
 const el=(tag,cls,txt)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:txt||''});
 function botao(rotulo,acao){const b=el('button','secondary',rotulo);b.type='button';b.onclick=acao;return b}
-function cartao(q){
-  const c=el('article','qcartao'),obs=el('textarea'),acoes=el('div','qacoes');
-  obs.value=q.obs;obs.placeholder='Observação: por que errei?';obs.setAttribute('aria-label','Observação');
-  obs.oninput=()=>{q.obs=obs.value;gravar()};
-  const mudar=(revisada,quando)=>()=>{q.revisada=revisada;q.revisarEm=quando;gravar();desenhar()};
-  acoes.append(q.revisada?botao('Revisar de novo amanhã',mudar(false,dia(1))):botao('Marcar como revisada',mudar(true,q.revisarEm)),
-    botao('Excluir',()=>{if(confirm('Excluir esta questão?')){data.questoes=data.questoes.filter(x=>x.id!==q.id);gravar();desenhar()}}),
-    el('small','',`Errada em ${q.criada.split('-').reverse().join('/')}`));
-  c.append(el('div','qtexto',q.texto),obs,acoes);return c;
+
+const leiCapitulos=[
+ [2,'Capítulo I — Disposições gerais'],[3,'Capítulo II — Direitos dos administrados'],[4,'Capítulo III — Deveres do administrado'],[8,'Capítulo IV — Início do processo'],[10,'Capítulo V — Interessados'],[17,'Capítulo VI — Competência'],[21,'Capítulo VII — Impedimentos e suspeição'],[25,'Capítulo VIII — Forma, tempo e lugar dos atos'],[28,'Capítulo IX — Comunicação dos atos'],[47,'Capítulo X — Instrução'],[49,'Capítulo XI — Dever de decidir'],[49.7,'Capítulo XI-A — Decisão coordenada'],[50,'Capítulo XII — Motivação'],[52,'Capítulo XIII — Desistência e extinção'],[55,'Capítulo XIV — Anulação, revogação e convalidação'],[65,'Capítulo XV — Recurso administrativo e revisão'],[67,'Capítulo XVI — Prazos'],[68,'Capítulo XVII — Sanções'],[70,'Capítulo XVIII — Disposições finais']
+];
+function artigo(ref){const m=String(ref||'').match(/Art\.\s*(\d+)(?:-A)?/i);return m?Number(m[1]):0}
+function leiSub(ref){const a=artigo(ref);let cap='Lei nº 9.784/1999 — outros dispositivos';for(const [lim,nome] of leiCapitulos){if(a<=lim){cap=nome;break}}if(String(ref).includes('49-A')||String(ref).includes('49-B')||String(ref).includes('49-C')||String(ref).includes('49-D')||String(ref).includes('49-E')||String(ref).includes('49-F')||String(ref).includes('49-G'))cap='Capítulo XI-A — Decisão coordenada';return `${cap} · ${ref||'Sem referência'}`}
+const fontes=[
+ {key:'REGIMENTO_QUESTOES',nome:'Regimento Interno do CRC-PE',grupo:'Sistema CFC/CRC',dados:()=>window.REGIMENTO_QUESTOES||[],sub:q=>q.ref||'Dispositivo não identificado'},
+ {key:'CODIGO_ETICA_QUESTOES',nome:'Decreto nº 1.171/1994 — Código de Ética',grupo:'Ética na Administração Pública',dados:()=>window.CODIGO_ETICA_QUESTOES||[],sub:q=>q.ref||'Dispositivo não identificado'},
+ {key:'DEVERES_ETICA_QUESTOES',nome:'Decreto nº 1.171/1994 — Principais Deveres',grupo:'Ética na Administração Pública',dados:()=>window.DEVERES_ETICA_QUESTOES||[],sub:q=>{const s=String(q.ref||'');return s.includes(';')?s.split(';').slice(1).join(';').trim():s||'Resumo — Capítulo I, Seção II'}},
+ {key:'DL9295_QUESTOES',nome:'Decreto-Lei nº 9.295/1946',grupo:'Legislação profissional contábil',dados:()=>window.DL9295_QUESTOES||[],sub:q=>q.ref||'Dispositivo não identificado'},
+ {key:'LEI9784_QUESTOES',nome:'Lei nº 9.784/1999 — Processo Administrativo Federal',grupo:'Administração Pública',dados:()=>window.LEI9784_QUESTOES||[],sub:q=>leiSub(q.ref)}
+];
+const catalogo=fontes.flatMap(f=>f.dados().map((q,i)=>({id:`${f.key}-${i}`,disciplina:f.nome,grupo:f.grupo,subtopico:f.sub(q),q,index:i}))); 
+function iniciarFiltros(){
+ const nomes=[...new Set(catalogo.map(x=>x.disciplina))];disciplina.innerHTML='<option value="">Todas as disciplinas</option>'+nomes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ atualizarSubtopicos();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function atualizarSubtopicos(){const d=disciplina.value;const itens=[...new Set(catalogo.filter(x=>!d||x.disciplina===d).map(x=>x.subtopico))].sort((a,b)=>a.localeCompare(b,'pt-BR'));const anterior=subtopico.value;subtopico.innerHTML='<option value="">Todos os subtópicos</option>'+itens.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');if(itens.includes(anterior))subtopico.value=anterior;}
+function renderCatalogo(){
+ const d=disciplina.value,s=subtopico.value,t=busca.value.trim().toLocaleLowerCase('pt-BR');
+ const resultados=catalogo.filter(x=>(!d||x.disciplina===d)&&(!s||x.subtopico===s)&&(!t||[x.disciplina,x.subtopico,x.q.q,x.q.ref,...(x.q.options||[])].join(' ').toLocaleLowerCase('pt-BR').includes(t)));
+ sec.querySelector('#qResultadoContagem').textContent=`${resultados.length} de ${catalogo.length} questões encontradas`;
+ if(!resultados.length){lista.replaceChildren(el('p','muted','Nenhuma questão corresponde aos filtros.'));return}
+ const frag=document.createDocumentFragment();let ultima='';
+ resultados.forEach(x=>{
+  if(!d&&x.disciplina!==ultima){ultima=x.disciplina;const grupo=el('h3','qgrupo-titulo',x.disciplina);frag.append(grupo)}
+  const card=el('article','qitem');const cab=el('div','qitem-meta',`${x.subtopico} · Questão ${x.index+1}`);const enunciado=el('p','qitem-enunciado',x.q.q);const detalhes=document.createElement('details');detalhes.className='qitem-detalhes';const sum=el('summary','','Ver alternativas, resposta e justificativa');const op=el('ol','qitem-opcoes');(x.q.options||[]).forEach((o,i)=>op.append(el('li','',`${'ABCDE'[i]}) ${o}`)));const resp=el('p','qitem-resposta',`Resposta: ${'ABCDE'[x.q.answer]||'—'} · ${x.q.ref||'Referência não informada'}`);const expl=el('p','qitem-explicacao',x.q.explain||'Justificativa não cadastrada.');detalhes.append(sum,op,resp,expl);card.append(cab,enunciado,detalhes);frag.append(card);
+ });lista.replaceChildren(frag);
+}
+disciplina.onchange=()=>{atualizarSubtopicos();renderCatalogo()};subtopico.onchange=renderCatalogo;busca.oninput=renderCatalogo;
+sec.querySelector('#qLimparFiltros').onclick=()=>{disciplina.value='';atualizarSubtopicos();subtopico.value='';busca.value='';renderCatalogo()};
+sec.querySelector('#qTotalGeral').textContent=`${catalogo.length} questões cadastradas`;
+iniciarFiltros();renderCatalogo();
+
+function cartao(q){const c=el('article','qcartao'),obs=el('textarea'),acoes=el('div','qacoes');
+ obs.value=q.obs||'';obs.placeholder='Observação: por que errei?';obs.setAttribute('aria-label','Observação');obs.oninput=()=>{q.obs=obs.value;gravar()};
+ const mudar=(revisada,quando)=>()=>{q.revisada=revisada;q.revisarEm=quando;gravar();desenhar()};
+ const meta=el('div','qregistro-meta',`${q.disciplina||'Disciplina não informada'} · ${q.tema||'Tema não informado'} · ${q.perfil||PERFIS[0]}`);
+ acoes.append(q.revisada?botao('Revisar de novo amanhã',mudar(false,dia(1))):botao('Marcar como revisada',mudar(true,q.revisarEm||dia(1))),botao('Excluir',()=>{if(confirm('Excluir esta questão?')){data.questoes=data.questoes.filter(x=>x.id!==q.id);gravar();desenhar()}}),el('small','',`Registrada em ${(q.criada||dia()).split('-').reverse().join('/')}`));
+ c.append(meta,el('div','qtexto',q.texto),obs,acoes);return c}
+function prepararFiltrosPessoais(){
+ const registros=data.questoes||[],ds=[...new Set(registros.map(q=>q.disciplina).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const atualD=filtroDiscP.value,atualT=filtroTemaP.value;
+ filtroDiscP.innerHTML='<option value="">Todas as disciplinas</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+ if(ds.includes(atualD))filtroDiscP.value=atualD;
+ const ts=[...new Set(registros.filter(q=>!filtroDiscP.value||q.disciplina===filtroDiscP.value).map(q=>q.tema).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ filtroTemaP.innerHTML='<option value="">Todos os temas</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(ts.includes(atualT))filtroTemaP.value=atualT;
 }
 function desenhar(){
-  data.questoes=data.questoes||[];
-  perfil.value=data.perfil||PERFIS[0];texto.value=data.rascunho||'';
-  const minhas=data.questoes.filter(q=>q.perfil===perfil.value),hoje=dia();
-  quadro.replaceChildren(...[['Revisar hoje',q=>!q.revisada&&q.revisarEm<=hoje],['Revisar amanhã',q=>!q.revisada&&q.revisarEm>hoje],['Revisadas',q=>q.revisada]].map(([nome,f])=>{
-    const lista=minhas.filter(f),col=el('div','card qcoluna');
-    col.append(el('h3','',`${nome} (${lista.length})`),...lista.map(cartao));return col;
-  }));
+ data.questoes=data.questoes||[];perfil.value=data.perfil||PERFIS[0];texto.value=data.rascunho||'';prepararFiltrosPessoais();
+ const termo=buscaP.value.trim().toLocaleLowerCase('pt-BR'),fd=filtroDiscP.value,ft=filtroTemaP.value;
+ const minhas=data.questoes.filter(q=>q.perfil===perfil.value&&(!fd||q.disciplina===fd)&&(!ft||q.tema===ft)&&(!termo||[q.texto,q.obs,q.disciplina,q.tema].join(' ').toLocaleLowerCase('pt-BR').includes(termo))),hoje=dia();
+ quadro.replaceChildren(...[['Revisar hoje',q=>!q.revisada&&(q.revisarEm||hoje)<=hoje],['Revisar amanhã',q=>!q.revisada&&(q.revisarEm||hoje)>hoje],['Revisadas',q=>q.revisada]].map(([nome,f])=>{const itens=minhas.filter(f),col=el('div','card qcoluna');col.append(el('h3','',`${nome} (${itens.length})`),...itens.map(cartao));return col}));
 }
-perfil.onchange=()=>{data.perfil=perfil.value;gravar();desenhar()};
-texto.oninput=()=>{data.rascunho=texto.value;gravar()};
+perfil.onchange=()=>{data.perfil=perfil.value;gravar();desenhar()};texto.oninput=()=>{data.rascunho=texto.value;gravar()};
 sec.querySelector('#qAdd').onclick=()=>{
-  if(!texto.value.trim())return alert('Cole o texto da questão antes de adicionar.');
-  data.questoes.push({id:Date.now(),perfil:perfil.value,texto:texto.value.trim(),obs:'',criada:dia(),revisarEm:dia(1),revisada:false});
-  data.rascunho='';gravar();desenhar();
+ if(!texto.value.trim())return alert('Cole o texto da questão antes de adicionar.');
+ const ds=[...new Set(catalogo.map(x=>x.disciplina))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ novaDisciplina.innerHTML='<option value="">Selecione a disciplina</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="Outra disciplina">Outra disciplina</option>';
+ metadados.hidden=false;metadados.scrollIntoView({behavior:'smooth',block:'nearest'});novaDisciplina.focus();
 };
-window.renderQuestoes=desenhar;
-const alternar=()=>{sec.hidden=location.hash!=='#questoes';if(!sec.hidden)desenhar()};
-addEventListener('hashchange',alternar);desenhar();alternar();
+sec.querySelector('#qConfirmar').onclick=()=>{
+ const d=novaDisciplina.value,t=novoTema.value.trim();if(!d)return alert('Selecione a disciplina.');if(!t)return alert('Informe o tema ou subtópico.');
+ data.questoes.push({id:Date.now(),perfil:perfil.value,disciplina:d,tema:t,texto:texto.value.trim(),obs:'',criada:dia(),revisarEm:dia(1),revisada:false});data.rascunho='';texto.value='';novoTema.value='';metadados.hidden=true;gravar();desenhar();
+};
+sec.querySelector('#qCancelar').onclick=()=>{metadados.hidden=true;novoTema.value=''};
+filtroDiscP.onchange=()=>{prepararFiltrosPessoais();desenhar()};filtroTemaP.onchange=desenhar;buscaP.oninput=desenhar;
+sec.querySelector('#qLimparPessoais').onclick=()=>{filtroDiscP.value='';prepararFiltrosPessoais();filtroTemaP.value='';buscaP.value='';desenhar()};
+window.renderQuestoes=()=>{desenhar();renderCatalogo()};
+const alternar=()=>{sec.hidden=location.hash!=='#questoes';if(!sec.hidden)window.renderQuestoes()};addEventListener('hashchange',alternar);desenhar();alternar();
 })();
