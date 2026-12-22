@@ -14,6 +14,8 @@ sec.innerHTML=`
   <div class="qcatalogo-resumo"><span id="qResultadoContagem" aria-live="polite"></span><button type="button" class="secondary" id="qLimparFiltros">Limpar filtros</button></div>
   <div id="qListaCatalogo" class="qlista-catalogo"></div>
 </div>
+<div class="qsubtabs" role="tablist" aria-label="Organização das questões pessoais"><button type="button" class="active" id="qTabCadastro" role="tab" aria-selected="true">Questões que errei</button><button type="button" id="qTabRevisar" role="tab" aria-selected="false">Questões a revisar</button><button type="button" id="qTabArquivadas" role="tab" aria-selected="false">Questões arquivadas</button></div>
+<div id="qPainelCadastro">
 <div class="card"><h2>Questões que errei</h2><p class="muted">Registre questões de qualquer fonte para organizar revisões pessoais por perfil.</p>
 <div class="row qregistro-campos"><div class="field"><label for="qPerfil">Perfil</label><select id="qPerfil">${PERFIS.map(p=>`<option>${p}</option>`).join('')}</select></div></div>
 <textarea id="qTexto" rows="5" placeholder="Cole aqui o texto da questão"></textarea>
@@ -26,8 +28,8 @@ sec.innerHTML=`
  </div>
  <div class="toolbar"><button type="button" class="green" id="qConfirmar">Salvar questão</button><button type="button" class="secondary" id="qCancelar">Cancelar</button></div>
 </div></div>
-<div class="qsubtabs" role="tablist" aria-label="Organização das questões pessoais"><button type="button" class="active" id="qTabRevisar" role="tab" aria-selected="true">Questões a revisar</button><button type="button" id="qTabArquivadas" role="tab" aria-selected="false">Questões arquivadas</button></div>
-<div id="qPainelRevisar">
+</div>
+<div id="qPainelRevisar" hidden>
 <div class="card qminhas-filtros"><h3>Buscar nas minhas questões</h3><div class="qfiltros qfiltros-pessoais">
  <div class="field"><label for="qFiltroDisciplinaPessoal">Disciplina</label><select id="qFiltroDisciplinaPessoal"><option value="">Todas as disciplinas</option></select></div>
  <div class="field"><label for="qFiltroTemaPessoal">Tema / subtópico</label><select id="qFiltroTemaPessoal"><option value="">Todos os temas</option></select></div>
@@ -38,8 +40,8 @@ const perfil=sec.querySelector('#qPerfil'),texto=sec.querySelector('#qTexto'),qu
 const metadados=sec.querySelector('#qMetadados'),novaDisciplina=sec.querySelector('#qNovaDisciplina'),novoTema=sec.querySelector('#qNovoTema');
 const filtroDiscP=sec.querySelector('#qFiltroDisciplinaPessoal'),filtroTemaP=sec.querySelector('#qFiltroTemaPessoal'),buscaP=sec.querySelector('#qBuscaPessoal');
 const filtroDiscA=sec.querySelector('#qFiltroDisciplinaArquivada'),filtroTemaA=sec.querySelector('#qFiltroTemaArquivada'),buscaA=sec.querySelector('#qBuscaArquivada');
-const painelRevisar=sec.querySelector('#qPainelRevisar'),painelArquivadas=sec.querySelector('#qPainelArquivadas'),quadroArquivadas=sec.querySelector('#qQuadroArquivadas');
-const tabRevisar=sec.querySelector('#qTabRevisar'),tabArquivadas=sec.querySelector('#qTabArquivadas');
+const painelCadastro=sec.querySelector('#qPainelCadastro'),painelRevisar=sec.querySelector('#qPainelRevisar'),painelArquivadas=sec.querySelector('#qPainelArquivadas'),quadroArquivadas=sec.querySelector('#qQuadroArquivadas');
+const tabCadastro=sec.querySelector('#qTabCadastro'),tabRevisar=sec.querySelector('#qTabRevisar'),tabArquivadas=sec.querySelector('#qTabArquivadas');
 const disciplina=sec.querySelector('#qDisciplina'),subtopico=sec.querySelector('#qSubtopico'),busca=sec.querySelector('#qBusca'),lista=sec.querySelector('#qListaCatalogo');
 const gravar=()=>localStorage.setItem(KEY,JSON.stringify(data));
 const el=(tag,cls,txt)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:txt||''});
@@ -101,13 +103,13 @@ function desenharArquivadas(){
  const itens=(data.questoes||[]).filter(q=>q.arquivada&&(!fd||q.disciplina===fd)&&(!ft||q.tema===ft)&&(!termo||[q.texto,q.obs,q.disciplina,q.tema,q.perfil].join(' ').toLocaleLowerCase('pt-BR').includes(termo)));
  const col=el('div','card qcoluna');col.append(el('h3','',`Questões arquivadas (${itens.length})`),...itens.map(q=>cartao(q,true)));if(!itens.length)col.append(el('p','muted','Nenhuma questão arquivada corresponde aos filtros.'));quadroArquivadas.replaceChildren(col);
 }
-function alternarAba(arquivadas){
- painelRevisar.hidden=arquivadas;painelArquivadas.hidden=!arquivadas;
- tabRevisar.classList.toggle('active',!arquivadas);tabArquivadas.classList.toggle('active',arquivadas);
- tabRevisar.setAttribute('aria-selected',String(!arquivadas));tabArquivadas.setAttribute('aria-selected',String(arquivadas));
- if(arquivadas)desenharArquivadas();
+function alternarAba(aba){
+ const cadastro=aba==='cadastro',revisar=aba==='revisar',arquivadas=aba==='arquivadas';
+ painelCadastro.hidden=!cadastro;painelRevisar.hidden=!revisar;painelArquivadas.hidden=!arquivadas;
+ [[tabCadastro,cadastro],[tabRevisar,revisar],[tabArquivadas,arquivadas]].forEach(([tab,ativa])=>{tab.classList.toggle('active',ativa);tab.setAttribute('aria-selected',String(ativa))});
+ if(revisar)desenhar();if(arquivadas)desenharArquivadas();
 }
-tabRevisar.onclick=()=>alternarAba(false);tabArquivadas.onclick=()=>alternarAba(true);
+tabCadastro.onclick=()=>alternarAba('cadastro');tabRevisar.onclick=()=>alternarAba('revisar');tabArquivadas.onclick=()=>alternarAba('arquivadas');
 function prepararFiltrosPessoais(){
  const registros=(data.questoes||[]).filter(q=>!q.arquivada),ds=[...new Set(registros.map(q=>q.disciplina).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  const atualD=filtroDiscP.value,atualT=filtroTemaP.value;
