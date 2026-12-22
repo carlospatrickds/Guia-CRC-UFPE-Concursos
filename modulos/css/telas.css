@@ -22,3 +22,31 @@
 #telaQuestoes #qPainelArquivadas .qcartao{border-left:4px solid #87929e;background:#fbfbfc}
 #telaQuestoes #qPainelArquivadas .qregistro-meta{color:#68798b}
 #telaQuestoes #qPainelRevisar[hidden],#telaQuestoes #qPainelArquivadas[hidden]{display:none!important}
+
+
+/* Formulário de questões pessoais — hierarquia visual e responsividade */
+#telaRevisaoQuestoes{max-width:100%;}
+#telaRevisaoQuestoes .qsubtabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:5px;background:#eaece8;border:1px solid #dfe3dc;border-radius:13px;width:max-content;max-width:100%;}
+#telaRevisaoQuestoes .qsubtabs button{margin:0;padding:10px 17px;border:1px solid transparent;border-radius:9px;background:transparent;color:#34423b;font-size:14px;font-weight:650;white-space:nowrap;}
+#telaRevisaoQuestoes .qsubtabs button:hover{background:#fff;border-color:#d8ded8;}
+#telaRevisaoQuestoes .qsubtabs button.active{background:#173a5e!important;border-color:#173a5e!important;color:#fff!important;box-shadow:0 2px 5px #173a5e22;}
+#telaRevisaoQuestoes .qcadastro-card{padding:22px 24px 24px;border-radius:16px;}
+#telaRevisaoQuestoes .qcadastro-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+#telaRevisaoQuestoes .qcadastro-heading h2{font-size:20px;margin:7px 0 3px;}
+#telaRevisaoQuestoes .qcadastro-heading p{margin:0;font-size:14px;}
+#telaRevisaoQuestoes .qregistro-campos{grid-template-columns:minmax(230px,420px);margin-bottom:16px;}
+#telaRevisaoQuestoes .qregistro-campos .field label,#telaRevisaoQuestoes .qtexto-campo label{font-size:13px;font-weight:700;color:#34423b;margin-bottom:6px;}
+#telaRevisaoQuestoes #qPerfil{width:100%;min-height:44px;}
+#telaRevisaoQuestoes .qtexto-campo{display:block;margin:0 0 14px;}
+#telaRevisaoQuestoes #qTexto{display:block;width:100%;min-height:170px;resize:vertical;padding:13px 14px;margin:0;border:1px solid #cfd8d2;border-radius:11px;background:#fff;color:#202923;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;box-shadow:inset 0 1px 2px #172b1b08;}
+#telaRevisaoQuestoes #qTexto:focus{outline:3px solid #11796f20;border-color:#11796f;}
+#telaRevisaoQuestoes .qtexto-campo small{display:block;margin-top:6px;color:#68736c;font-size:12px;}
+#telaRevisaoQuestoes .qcadastro-acoes{display:flex;justify-content:flex-end;align-items:center;margin-top:14px;}
+#telaRevisaoQuestoes #qAdd{margin:0;padding:11px 20px;border-radius:10px;font-weight:700;}
+#telaRevisaoQuestoes .qmetadados{margin-top:16px;padding:18px;border-radius:12px;}
+#telaRevisaoQuestoes .qmetadados .row{grid-template-columns:repeat(2,minmax(0,1fr));}
+#telaRevisaoQuestoes #qConfirmar,#telaRevisaoQuestoes #qCancelar{border-radius:9px;padding:10px 16px;}
+#telaRevisaoQuestoes .qminhas-filtros{border-radius:14px;padding:18px 20px;}
+#telaRevisaoQuestoes .qminhas-filtros h3{font-size:16px;}
+#telaRevisaoQuestoes #qPainelRevisar[hidden],#telaRevisaoQuestoes #qPainelArquivadas[hidden],#telaRevisaoQuestoes #qPainelCadastro[hidden]{display:none!important;}
+@media(max-width:650px){#telaRevisaoQuestoes .qsubtabs{width:100%;gap:4px;}#telaRevisaoQuestoes .qsubtabs button{flex:1;padding:9px 7px;font-size:12px;}#telaRevisaoQuestoes .qcadastro-card{padding:17px;}#telaRevisaoQuestoes .qregistro-campos{grid-template-columns:1fr;}#telaRevisaoQuestoes .qmetadados .row{grid-template-columns:1fr;}#telaRevisaoQuestoes .qcadastro-acoes{justify-content:stretch;}#telaRevisaoQuestoes #qAdd{width:100%;}}
