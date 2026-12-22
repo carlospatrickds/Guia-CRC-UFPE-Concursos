@@ -2,3 +2,9 @@
 .telas{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:8px;margin-bottom:16px;background:#fff;border-bottom:1px solid #d5dbe3}
 .telas a{flex:none;padding:10px 14px;border-radius:6px;color:#1f2a37;text-decoration:none;font-weight:600}
 .telas a[aria-current]{background:#173a5e;color:#fff}
+.exportar-fim{text-align:center;margin:24px 0}
+.exportar-fim button{padding:12px 20px;border:0;border-radius:6px;background:#173a5e;color:#fff;font-weight:600;cursor:pointer}
+.rx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rx button{padding:10px 16px;border:1px solid #d5dbe3;border-radius:99px;background:#fff;color:#1f2a37;font-weight:600;cursor:pointer}
+.rx button[aria-pressed=true]{background:#14776e;border-color:#14776e;color:#fff}
+.rx button:disabled{background:#d9dce0;color:#5f6670;cursor:not-allowed}

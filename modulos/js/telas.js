@@ -19,12 +19,32 @@ function mostrar(){
   registro.forEach(e=>e.hidden=id!=='registro');
   // busca só em Tópicos; abas só onde há mais de uma opção
   topicos.hidden=id!=='topicos';
-  bar.hidden=abas.length<2;
+  bar.hidden=id==='quadrix'||abas.length<2;
   bar.querySelectorAll('button').forEach(x=>x.hidden=!abas.some(a=>x===btn(a)));
   panels.forEach(p=>p.hidden=!abas.includes(p.id));
   if(abas.length){const atual=abas.find(a=>q('#'+a).classList.contains('active'))||abas[0];btn(atual).click()}
+  rx.hidden=id!=='quadrix';
+  if(id==='quadrix')abrirRx(rxAtual);
   if(id==='registro')renderHistory();
   scrollTo(0,0);
 }
+// Quadrix: um botão de raio-X por disciplina; sem conteúdo (null) fica cinza
+const RX=[['Português','quadrixPortuguese'],['Matemática','quadrix'],['Raciocínio Lógico','quadrixLogic'],['Informática','quadrixInformatics'],['Administração','quadrixAdministration'],['Analista Administrativo','quadrixCrcAnalyst'],['Contabilidade','quadrixAccounting'],['Legislação e Ética',null],['Atualidades',null]];
+let rxAtual='quadrixPortuguese';
+const rx=document.createElement('div');rx.className='rx';rx.hidden=true;
+rx.innerHTML=RX.map(([n,id])=>`<button type="button" ${id?`data-rx="${id}"`:'disabled title="Ainda sem raio-X"'}>RX ${n}</button>`).join('');
+bar.after(rx);
+function abrirRx(id){
+  rxAtual=id;
+  const painel=id==='quadrix'?'quadrix':'quadrixRadarPanel';
+  btn(painel).click();
+  panels.forEach(p=>p.hidden=p.id!==painel);
+  q('#radarFilter').hidden=true;
+  document.querySelectorAll('#quadrixRadarPanel .radar-section').forEach(a=>{a.hidden=a.id!==id;a.style.display=''});
+  rx.querySelectorAll('[data-rx]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rx===id));
+}
+rx.addEventListener('click',e=>{if(e.target.dataset.rx)abrirRx(e.target.dataset.rx)});
 addEventListener('hashchange',mostrar);mostrar();
 })();
+// Botão de backup no fim de todas as telas
+document.querySelector('main').insertAdjacentHTML('beforeend','<div class="exportar-fim"><button type="button" onclick="exportJSON()">Exportar backup (.json)</button></div>');
