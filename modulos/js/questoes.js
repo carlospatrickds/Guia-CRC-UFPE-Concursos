@@ -36,13 +36,16 @@ sec.innerHTML=`
  <div class="field"><label for="qBuscaPessoal">Busca rápida</label><input id="qBuscaPessoal" type="search" placeholder="Buscar no texto ou nas observações…"></div>
  </div><button type="button" class="secondary" id="qLimparPessoais">Limpar filtros</button></div><div id="qQuadro"></div></div><div id="qPainelArquivadas" hidden><div class="card qminhas-filtros"><h3>Buscar nas questões arquivadas</h3><div class="qfiltros qfiltros-pessoais"><div class="field"><label for="qFiltroDisciplinaArquivada">Disciplina</label><select id="qFiltroDisciplinaArquivada"><option value="">Todas as disciplinas</option></select></div><div class="field"><label for="qFiltroTemaArquivada">Tema / subtópico</label><select id="qFiltroTemaArquivada"><option value="">Todos os temas</option></select></div><div class="field"><label for="qBuscaArquivada">Busca rápida</label><input id="qBuscaArquivada" type="search" placeholder="Buscar no texto ou nas observações…"></div></div><button type="button" class="secondary" id="qLimparArquivadas">Limpar filtros</button></div><div id="qQuadroArquivadas"></div></div>`;
 document.querySelector('.exportar-fim').before(sec);
-const perfil=sec.querySelector('#qPerfil'),texto=sec.querySelector('#qTexto'),quadro=sec.querySelector('#qQuadro');
-const metadados=sec.querySelector('#qMetadados'),novaDisciplina=sec.querySelector('#qNovaDisciplina'),novoTema=sec.querySelector('#qNovoTema');
-const filtroDiscP=sec.querySelector('#qFiltroDisciplinaPessoal'),filtroTemaP=sec.querySelector('#qFiltroTemaPessoal'),buscaP=sec.querySelector('#qBuscaPessoal');
-const filtroDiscA=sec.querySelector('#qFiltroDisciplinaArquivada'),filtroTemaA=sec.querySelector('#qFiltroTemaArquivada'),buscaA=sec.querySelector('#qBuscaArquivada');
-const painelCadastro=sec.querySelector('#qPainelCadastro'),painelRevisar=sec.querySelector('#qPainelRevisar'),painelArquivadas=sec.querySelector('#qPainelArquivadas'),quadroArquivadas=sec.querySelector('#qQuadroArquivadas');
-const tabCadastro=sec.querySelector('#qTabCadastro'),tabRevisar=sec.querySelector('#qTabRevisar'),tabArquivadas=sec.querySelector('#qTabArquivadas');
-const disciplina=sec.querySelector('#qDisciplina'),subtopico=sec.querySelector('#qSubtopico'),busca=sec.querySelector('#qBusca'),lista=sec.querySelector('#qListaCatalogo');
+const areaPessoal=document.createElement('section');areaPessoal.id='telaRevisaoQuestoes';areaPessoal.hidden=true;
+while(sec.children.length>1)areaPessoal.append(sec.children[1]);
+sec.after(areaPessoal);
+const perfil=document.querySelector('#qPerfil'),texto=document.querySelector('#qTexto'),quadro=document.querySelector('#qQuadro');
+const metadados=document.querySelector('#qMetadados'),novaDisciplina=document.querySelector('#qNovaDisciplina'),novoTema=document.querySelector('#qNovoTema');
+const filtroDiscP=document.querySelector('#qFiltroDisciplinaPessoal'),filtroTemaP=document.querySelector('#qFiltroTemaPessoal'),buscaP=document.querySelector('#qBuscaPessoal');
+const filtroDiscA=document.querySelector('#qFiltroDisciplinaArquivada'),filtroTemaA=document.querySelector('#qFiltroTemaArquivada'),buscaA=document.querySelector('#qBuscaArquivada');
+const painelCadastro=document.querySelector('#qPainelCadastro'),painelRevisar=document.querySelector('#qPainelRevisar'),painelArquivadas=document.querySelector('#qPainelArquivadas'),quadroArquivadas=document.querySelector('#qQuadroArquivadas');
+const tabCadastro=document.querySelector('#qTabCadastro'),tabRevisar=document.querySelector('#qTabRevisar'),tabArquivadas=document.querySelector('#qTabArquivadas');
+const disciplina=document.querySelector('#qDisciplina'),subtopico=document.querySelector('#qSubtopico'),busca=document.querySelector('#qBusca'),lista=document.querySelector('#qListaCatalogo');
 const gravar=()=>localStorage.setItem(KEY,JSON.stringify(data));
 const el=(tag,cls,txt)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:txt||''});
 function botao(rotulo,acao){const b=el('button','secondary',rotulo);b.type='button';b.onclick=acao;return b}
@@ -69,7 +72,7 @@ function atualizarSubtopicos(){const d=disciplina.value;const itens=[...new Set(
 function renderCatalogo(){
  const d=disciplina.value,s=subtopico.value,t=busca.value.trim().toLocaleLowerCase('pt-BR');
  const resultados=catalogo.filter(x=>(!d||x.disciplina===d)&&(!s||x.subtopico===s)&&(!t||[x.disciplina,x.subtopico,x.q.q,x.q.ref,...(x.q.options||[])].join(' ').toLocaleLowerCase('pt-BR').includes(t)));
- sec.querySelector('#qResultadoContagem').textContent=`${resultados.length} de ${catalogo.length} questões encontradas`;
+ document.querySelector('#qResultadoContagem').textContent=`${resultados.length} de ${catalogo.length} questões encontradas`;
  if(!resultados.length){lista.replaceChildren(el('p','muted','Nenhuma questão corresponde aos filtros.'));return}
  const frag=document.createDocumentFragment();let ultima='';
  resultados.forEach(x=>{
@@ -78,8 +81,8 @@ function renderCatalogo(){
  });lista.replaceChildren(frag);
 }
 disciplina.onchange=()=>{atualizarSubtopicos();renderCatalogo()};subtopico.onchange=renderCatalogo;busca.oninput=renderCatalogo;
-sec.querySelector('#qLimparFiltros').onclick=()=>{disciplina.value='';atualizarSubtopicos();subtopico.value='';busca.value='';renderCatalogo()};
-sec.querySelector('#qTotalGeral').textContent=`${catalogo.length} questões cadastradas`;
+document.querySelector('#qLimparFiltros').onclick=()=>{disciplina.value='';atualizarSubtopicos();subtopico.value='';busca.value='';renderCatalogo()};
+document.querySelector('#qTotalGeral').textContent=`${catalogo.length} questões cadastradas`;
 iniciarFiltros();renderCatalogo();
 
 function cartao(q,arquivada=false){const c=el('article','qcartao'),obs=el('textarea'),acoes=el('div','qacoes');
@@ -125,21 +128,21 @@ function desenhar(){
  quadro.replaceChildren(...[['Revisar hoje',q=>!q.revisada&&(q.revisarEm||hoje)<=hoje],['Revisar amanhã',q=>!q.revisada&&(q.revisarEm||hoje)>hoje],['Revisadas',q=>q.revisada]].map(([nome,f])=>{const itens=minhas.filter(f),col=el('div','card qcoluna');col.append(el('h3','',`${nome} (${itens.length})`),...itens.map(q=>cartao(q,false)));return col}));
 }
 perfil.onchange=()=>{data.perfil=perfil.value;gravar();desenhar()};texto.oninput=()=>{data.rascunho=texto.value;gravar()};
-sec.querySelector('#qAdd').onclick=()=>{
+document.querySelector('#qAdd').onclick=()=>{
  if(!texto.value.trim())return alert('Cole o texto da questão antes de adicionar.');
  const ds=[...new Set(catalogo.map(x=>x.disciplina))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  novaDisciplina.innerHTML='<option value="">Selecione a disciplina</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="Outra disciplina">Outra disciplina</option>';
  metadados.hidden=false;metadados.scrollIntoView({behavior:'smooth',block:'nearest'});novaDisciplina.focus();
 };
-sec.querySelector('#qConfirmar').onclick=()=>{
+document.querySelector('#qConfirmar').onclick=()=>{
  const d=novaDisciplina.value,t=novoTema.value.trim();if(!d)return alert('Selecione a disciplina.');if(!t)return alert('Informe o tema ou subtópico.');
  data.questoes.push({id:Date.now(),perfil:perfil.value,disciplina:d,tema:t,texto:texto.value.trim(),obs:'',criada:dia(),revisarEm:dia(1),revisada:false,arquivada:false});data.rascunho='';texto.value='';novoTema.value='';metadados.hidden=true;gravar();desenhar();
 };
-sec.querySelector('#qCancelar').onclick=()=>{metadados.hidden=true;novoTema.value=''};
+document.querySelector('#qCancelar').onclick=()=>{metadados.hidden=true;novoTema.value=''};
 filtroDiscP.onchange=()=>{prepararFiltrosPessoais();desenhar()};filtroTemaP.onchange=desenhar;buscaP.oninput=desenhar;
-sec.querySelector('#qLimparPessoais').onclick=()=>{filtroDiscP.value='';prepararFiltrosPessoais();filtroTemaP.value='';buscaP.value='';desenhar()};
+document.querySelector('#qLimparPessoais').onclick=()=>{filtroDiscP.value='';prepararFiltrosPessoais();filtroTemaP.value='';buscaP.value='';desenhar()};
 filtroDiscA.onchange=()=>{preencherFiltrosArquivados();desenharArquivadas()};filtroTemaA.onchange=desenharArquivadas;buscaA.oninput=desenharArquivadas;
-sec.querySelector('#qLimparArquivadas').onclick=()=>{filtroDiscA.value='';preencherFiltrosArquivados();filtroTemaA.value='';buscaA.value='';desenharArquivadas()};
+document.querySelector('#qLimparArquivadas').onclick=()=>{filtroDiscA.value='';preencherFiltrosArquivados();filtroTemaA.value='';buscaA.value='';desenharArquivadas()};
 window.renderQuestoes=()=>{desenhar();renderCatalogo()};
-const alternar=()=>{sec.hidden=location.hash!=='#questoes';if(!sec.hidden)window.renderQuestoes()};addEventListener('hashchange',alternar);desenhar();alternar();
+const alternar=()=>{sec.hidden=location.hash!=='#questoes';areaPessoal.hidden=location.hash!=='#revisao';if(!sec.hidden)window.renderQuestoes();if(!areaPessoal.hidden){desenhar();if(!painelArquivadas.hidden)desenharArquivadas()}};addEventListener('hashchange',alternar);desenhar();alternar();
 })();
